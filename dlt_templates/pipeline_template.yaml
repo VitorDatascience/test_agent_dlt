@@ -1,0 +1,44 @@
+# C:\Projetos\agente_pipeline\dlt_tamplete\pipeline_template.yaml
+#
+# Template genérico de pipeline DLT para DynamoDB.
+# O generate_dlt.py (ou o agente) vai substituir NOME_DA_TABELA e variáveis.
+
+resources:
+  pipelines:
+    NOME_DA_TABELA_pipeline:
+      name: NOME_DA_TABELA_pipeline
+
+      clusters:
+        - label: default
+          node_type_id: ${var.cluster_node_type}
+          driver_node_type_id: ${var.driver_node_type}
+          autoscale:
+            min_workers: ${var.min_workers}
+            max_workers: ${var.max_workers}
+            mode: ENHANCED
+          policy_id: ${var.policy_id}
+
+      photon: true
+
+      libraries:
+        - file:
+            # O generate_dlt.py vai gerar um setup.py específico para a tabela
+            path: ./setup.py
+
+      edition: ${var.databricks_edition}
+      catalog: ${var.catalog}
+      target: ${var.databricks_target}
+
+      configuration:
+        # Caminho base do S3 de onde o pipeline vai ler os dados do DynamoDB
+        s3_path_source_data: ${var.s3_path_source_data}
+        # Caminho onde ficam módulos utilitários (se houver)
+        modules_path: ${var.modules_path}
+        # Caminho deste pipeline no workspace
+        pipeline_path: ${workspace.root_path}/pipelines/NOME_DA_TABELA_pipeline
+
+      permissions:
+        - group_name: data_engineers_users
+          level: CAN_VIEW
+        - group_name: data_ops_users
+          level: CAN_MANAGE
